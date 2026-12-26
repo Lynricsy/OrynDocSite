@@ -530,7 +530,7 @@ pushGateway:
 
 # 分段开头的说明；没写的分段用源码里的字段注释。
 sections:
-  browser_proxy: 'orb 桌面浏览器的出口代理（「设置 → 浏览器 Profile」页的「出口代理」分组）。上游代理由控制面拨号，必须能从控制面主机访问到。'
-  swap: '更换 Orb（热换：同一 provider 内换一种规格，或换到另一个 provider；线程、会话与工作区一起搬到新 orb）的安全边界，两种热换都适用。不在「设置 → 控制面」里覆盖，改了要重启。'
-  access_tokens: '访问令牌（`oat_…`，「设置 → 访问令牌」）调用对外线程 API（`/api/v1/external/threads`）时的限流。只能在本文件里改，改完要重启 orynd，不能在 设置 → 控制面 覆盖。'
+  browser_proxy: 'orb 桌面浏览器的出口代理（「设置 → 网站登录」页的「出口代理」分组）。上游代理由控制面拨号，必须能从控制面主机访问到。'
+  swap: '更换 Orb（热换：同一 provider 内换一种规格，或换到另一个 provider；线程、会话与工作区一起搬到新 orb）的安全边界，两种热换都适用。不在「设置 → 回收与存储」里覆盖，改了要重启。'
+  access_tokens: '访问令牌（`oat_…`，「设置 → 访问令牌」）调用对外线程 API（`/api/v1/external/threads`）时的限流。只能在本文件里改，改完要重启 orynd，不能在 设置 → 回收与存储 覆盖。'
   workspace: '工作区回收：停机的环境长时间没有活动时，控制面把工作区（仓库的整个 `.git` 与未被 `.gitignore` 忽略的文件、各线程的会话、`~/orb-backup/`）加密存成备份（`<data_dir>/workspace-archives/`），在一台断网、零凭据的沙箱里核对无误后释放环境；在线程里发消息或点「立即恢复」时从备份恢复到新环境。删盘前的核对要用 Agent 沙箱：`sandbox.enabled` 为 `false` 或没有 Provider 开启沙箱时不会回收。跨 provider 热换的中转备份同样计入 `archive_max_total_gb`。四个键取 `0` 都表示不做对应的回收或限制。行为见[环境如何随线程生灭](/guide/environments/lifecycle/)，备份文件见[备份](/admin/operations/backup/)。'

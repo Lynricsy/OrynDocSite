@@ -108,7 +108,7 @@ function describeField(f: Field, siblings: Field[], note: Note): string {
 		.trim();
 	const parts = [text];
 	if (note.constraint) parts.push(`约束：${note.constraint}。`.replace(/。。$/, '。'));
-	if (note.runtimeOverride) parts.push('可在 设置 → 控制面 覆盖，无需重启。');
+	if (note.runtimeOverride) parts.push('可在 设置 → 回收与存储 覆盖，无需重启。');
 	return parts.join(' ');
 }
 
