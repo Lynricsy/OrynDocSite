@@ -51,7 +51,7 @@ const config = JSON.parse(readFileSync(join(siteRoot, 'reference-data/config.jso
 const notes = parse(readFileSync(join(siteRoot, 'reference-data/config-notes.yaml'), 'utf8')) as Record<
 	FileKey,
 	Record<string, Note>
->;
+> & { sections?: Record<string, string> };
 
 const problems: string[] = [];
 for (const { key } of pages) {
@@ -135,7 +135,8 @@ for (const page of pages) {
 	if (topScalars.length > 0) sections.push(`## 顶层键\n\n${table(topScalars)}`);
 	for (const obj of topObjects) {
 		const rows = leaves.filter((f) => f.path.startsWith(`${obj.path}.`));
-		const intro = obj.doc ? `${scrubMilestones(obj.doc).trim()}\n\n` : '';
+		const text = (page.key === 'orynd' && notes.sections?.[obj.path]) || scrubMilestones(obj.doc).trim();
+		const intro = text ? `${text}\n\n` : '';
 		sections.push(`## ${obj.path}\n\n${intro}${table(rows)}`);
 	}
 
