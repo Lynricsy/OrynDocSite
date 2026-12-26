@@ -10,7 +10,8 @@
     "check": "bunx --bun astro check && bun scripts/check-content.ts",
     "sync": "bun scripts/sync.ts",
     "sync:shots": "bun scripts/sync-shots.ts",
-    "drift": "bun scripts/drift.ts"
+    "drift": "bun scripts/drift.ts",
+    "export:oryn": "bun scripts/export-oryn.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
