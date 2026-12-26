@@ -37,7 +37,7 @@ oryn config push ~/.omp/agent
 
 这条命令打包上传整个目录，整体替换控制面上的全局 omp 配置。目录参数省略时默认就是 `~/.omp/agent`。
 
-- 自动排除：`sessions/` `blobs/` `cache/` `logs/` `natives/` `terminal-sessions/` `*.db` `*.db-*` `auth.json` `history*`。
+- 自动排除 omp 运行时数据：根目录下的 `sessions/` `blobs/` `cache/` `logs/` `natives/` `terminal-sessions/` `ssh-keys/` `memories/` `skill-repositories/` 与 `history*` `ssh.json`（只看根目录，`skills/` 等子目录里的同名文件照常上传）；任意深度的 `*.db` `*.db-*` `auth.json` `remote-pairing.json` `*.bak` `*.bak.*` `.git/` `node_modules/`。
 - `models.yml` 里的字面 `apiKey` 由控制面抽进密钥库，存下的配置里只留引用；其它文件原样保存，其中形似密钥的字符串只给出警告。
 - 只上传普通文件：设备、FIFO、socket 会直接报错，可用 `--exclude` 排除。`rules/` 下的文件与 `*.md` `*.yml` `*.yaml` `*.json` 必须是 UTF-8 文本。
 - 全局推送会跟随目录里的符号链接（包括指向目录之外的目录），悬空链接与指向被排除路径的链接跳过并提示。
@@ -122,6 +122,15 @@ oryn secrets rm <密钥名>
 设置页、首屏与线程里的模型列表来自同一份模型目录：控制面用钉定版本的 Oryn Core 运行一次 `omp models` 生成，包含 `models.yml` 里的自定义 provider 与有密钥的内置 provider，以及各模型的思考档位和自带的默认档位。查看模型列表不需要打开线程或唤醒环境。
 
 配置变化后目录自动重算；目录 24 小时过期，也可以手动刷新。
+
+## 了解模型请求失败时会发生什么
+
+模型请求失败（限流、额度用完、服务端错误、网络错误）时：额度用完先换同一服务商的其它 Key 或账号（有多个时）；角色配了「失败时回退到」，就换到其中下一个可用的模型；没配时在同一个模型上按 Oryn Core 的默认次数退避重试。
+
+换模型只看角色的「失败时回退到」（`config.yml` 的 `retry.fallbackChains.<role>`），在[模型角色](/guide/agent/roles/#设置失败时的回退模型)的设置对话框里配置。`modelRoles` 里逗号分隔的多个模型只是「按顺序选第一个可用的」，不是失败回退。
+
+- 只在模型第一个可见输出之前切换；已经输出文字或调用工具之后的失败不换模型。
+- 切到备用模型后，本会话保持在备用模型，直到你发下一条消息且主模型冷却到期。
 
 ## 限制
 

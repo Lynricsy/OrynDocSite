@@ -1,6 +1,6 @@
 ---
 title: 设置页索引
-description: 「设置」的 21 个分区与项目设置的 7 个分组：名称、地址、管什么、对应的指南。
+description: 「设置」的 23 个分区与项目设置的 7 个分组：名称、地址、管什么、对应的指南。
 type: reference
 sources:
   - file: web/src/pages/settings/registry.ts
@@ -26,6 +26,7 @@ sidebar:
 | 名称 | 地址 | 管什么 | 指南 |
 |---|---|---|---|
 | 账户与设备 | `/settings/account` | 头像、设备配对与吊销、退出登录、更换服务器、Passkey、恢复码 | [浏览器：登录、设备与外观](/guide/clients/web/) |
+| 访问令牌 | `/settings/access-tokens` | 外部集成用的访问令牌（`oat_…`）：新建（作用域、项目、有效期）、列表、吊销、审计；只能在浏览器里已登录的网页上管理 | [令牌、设备与单向信任](/security/tokens-trust/)、[API 使用约定](/reference/api-guide/) |
 | 外观 | `/settings/appearance` | 明暗主题、主题色、壁纸、图标、语言、布局与侧栏 | [浏览器：登录、设备与外观](/guide/clients/web/) |
 | 输入与快捷键 | `/settings/input` | 发送键、快捷键一览、消息预测、新对话默认对象、选区动作 | [输入框](/guide/threads/composer/)、[选区动作与右键菜单](/guide/threads/selection-actions/)、[键盘快捷键](/reference/ui/shortcuts/) |
 | 通知与预算 | `/settings/notifications` | 推送渠道（Telegram、Webhook、ntfy、Bark 等）、花费预算与告警 | [通知渠道](/guide/automation/notifications/)、[成本统计与预算](/guide/automation/stats/) |
@@ -39,7 +40,7 @@ sidebar:
 | 模型与角色 | `/settings/agent-models` | 角色（role）与轮换顺序、头像、标签、默认身份、思考档位 | [模型角色与思考档位](/guide/agent/roles/) |
 | 子 agent | `/settings/agent-subagents` | 子 Agent 的启停与模型覆盖 | [子 Agent](/guide/agent/subagents/) |
 | 技能与指令 | `/settings/agent-instructions` | 技能、提示词与上下文文件（`AGENTS.md`、`RULES.md`、`SYSTEM.md`）、命令、规则 | [技能、规则与指令](/guide/agent/instructions/) |
-| 扩展与工具 | `/settings/agent-extensions` | 扩展、工具、hook | [扩展、工具与 MCP](/guide/agent/extensions-mcp/) |
+| 扩展与工具 | `/settings/agent-extensions` | 扩展、工具、hook；生成式 UI 与崩溃后自动续跑开关 | [扩展、工具与 MCP](/guide/agent/extensions-mcp/) |
 | 记忆 | `/settings/agent-memory` | Hindsight 记忆、嵌入与重排模型、导出 | [记忆](/guide/agent/memory/) |
 | 配置文件 | `/settings/agent-config` | `config.yml`、`models.yml`、`mcp.json` 等原始配置文件（高级） | [模型与密钥](/guide/agent/models-and-keys/) |
 
@@ -60,6 +61,7 @@ sidebar:
 | 名称 | 地址 | 管什么 | 指南 |
 |---|---|---|---|
 | 分享与 Artifacts | `/settings/sharing` | 公开分享链接、Artifacts 的自动发布与页面能力授权 | [公开分享线程](/guide/threads/sharing/)、[发布 Artifact 与页面能力](/guide/artifacts/publishing/) |
+| 隐私与数据 | `/settings/privacy` | 第三方 AI 接收方与同意时间、撤回同意、推送网关、隐私政策 | [隐私政策](/privacy/) |
 | 关于 | `/settings/about` | 版本、协调宿主 | [协调宿主](/admin/components/coordinator/) |
 
 ## 旧地址
@@ -85,8 +87,8 @@ sidebar:
 | 名称 | 分组 | 管什么 | 指南 |
 |---|---|---|---|
 | 概览 | `overview` | 名称、图标、描述、仓库地址与基线分支、git 作者；「仓库镜像」卡（外部仓库）或「托管仓库」卡；「危险操作」里的归档 / 取消归档与删除项目 | [创建与管理项目](/guide/projects/manage/)、[托管仓库](/guide/projects/hosted-repo/) |
-| 环境 | `environment` | 默认模型供应商、环境类型、浏览器 Profile、浅克隆、setup 与 resume 脚本；最近一次环境 setup 的结果；「快照与预热」 | [环境配置](/guide/projects/environment/) |
-| Agent | `agent` | 项目级 Agent 配置与项目记忆开关 | [项目级 Agent 配置](/guide/agent/project-config/)、[记忆](/guide/agent/memory/) |
+| 环境 | `environment` | 默认模型供应商、环境类型、浏览器 Profile、浅克隆、setup 与 resume 脚本；最近一次环境 setup 的结果；「快照与预热」；「外部触发线程可用的凭据」（不可信线程可用的密钥、Git 主机、MCP 与记忆，默认全不勾） | [环境配置](/guide/projects/environment/)、[协调沙箱与不可信输入](/security/sandbox-untrusted/) |
+| Agent | `agent` | 项目级 Agent 配置、项目记忆开关与「agent 崩溃后自动续跑」的项目覆盖（继承全局 / 开 / 关） | [项目级 Agent 配置](/guide/agent/project-config/)、[记忆](/guide/agent/memory/) |
 | GitHub | `github` | 仓库绑定、事件回流、触发规则与推送门禁；仓库不在 GitHub 上时只给出改仓库地址的入口 | [GitHub：仓库绑定、PR 与回流](/guide/automation/github/)、[GitHub 自动化](/guide/automation/github-automation/) |
 | 定时任务 | `schedules` | 本项目的定时任务 | [定时任务](/guide/automation/schedules/) |
 | SSH 主机 | `ssh` | 限定到本项目的 SSH 主机 | [SSH 主机](/guide/automation/ssh-hosts/) |
