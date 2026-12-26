@@ -178,8 +178,8 @@ orynd:
     constraint: 至少为 1
   sandbox.max_total:
     default: '`8`'
-    constraint: 不小于 `max_per_orb`
-    doc: 全局同时在用（创建中与就绪）的沙箱上限。
+    constraint: '不小于 `max_per_orb`'
+    doc: '全局同时在用（创建中与就绪）的沙箱上限；工作区回收的删盘前验收沙箱也计入（不计入 `max_per_orb`）。'
   sandbox.idle:
     default: '`30m`'
     constraint: '`5m`–`4h`'
@@ -190,6 +190,160 @@ orynd:
   sandbox.default_backend:
     default: '`kvm`'
     constraint: '`kvm` 或 `docker`'
+  snapshots.prebuild.enabled:
+    default: '`true`'
+    doc: '`enabled` 是后台预构建的全局开关：开启时由不绑定线程的构建 orb 跟着基线制作项目快照，用户线程的 orb 不再发布快照；关闭后用户线程的 orb 照旧自己发布快照。'
+  snapshots.prebuild.debounce:
+    default: '`60s`'
+    constraint: '须为正'
+    doc: '`debounce` 是基线新提交首次被观察到之后等多久才开建：合并连续推送，只建最新的提交。'
+  snapshots.prebuild.min_interval:
+    default: '`15m`'
+    constraint: '不小于 `debounce`'
+    doc: '`min_interval` 是同一个键（项目、provider、类型）两次开建之间的最小间隔。'
+  snapshots.prebuild.max_concurrent:
+    default: '`1`'
+    constraint: '1–8'
+    doc: '`max_concurrent` 是每个 provider 上同时进行的预构建上限。'
+  snapshots.prebuild.max_total:
+    default: '`4`'
+    constraint: '1–32'
+    doc: '`max_total` 是全局同时进行的预构建上限。'
+  snapshots.prebuild.renew_before:
+    default: '`12h`'
+    constraint: '须为正且小于 `snapshots.max_age`'
+    doc: '`renew_before` 是血统到 `snapshots.max_age` 之前多久从基础镜像提前重建（旧快照在新快照发布之前照常使用）。'
+  snapshots.prebuild.poll_interval:
+    default: '`10m`'
+    constraint: '至少 `1m`'
+    doc: '`poll_interval` 是兜底同步项目镜像的周期（没有 webhook 的项目靠它发现基线前进）。'
+  snapshots.prebuild.failure_backoff:
+    default: '`1h`'
+    constraint: '须为正'
+    doc: '`failure_backoff` 是同一个目标提交构建失败后的退避时长。'
+  attachments.max_mb:
+    default: '`1024`'
+    constraint: '1–10240'
+    doc: '单个线程附件的上限（MiB），缺省 1 GiB。上传时控制面校验，超出回 413 `too_large`；Web 上传前按同一上限预检。只管线程附件：全局助手文件库与公开的环境文件仍各为 100 MiB。附件超过 600 MiB 时，反代要给 `/api/v1/attachments` 放开请求体上限，见[反向代理与 HTTPS](/admin/install/reverse-proxy/)；旧版 orbd 的环境只收 100 MiB 以内的附件，升级后新建的环境不受此限。'
+  browser_proxy.ip_echo_url:
+    default: '`https://www.cloudflare.com/cdn-cgi/trace`'
+    constraint: '须是 https 地址，不带 userinfo 与 fragment'
+    doc: '「测试」代理时经代理访问的回显地址，用来得到出口 IP：正文里有 `ip=` 行就取它，否则把整段正文当 IP。'
+  browser_proxy.dial_timeout:
+    default: '`15s`'
+    constraint: '`1s`–`60s`'
+    doc: '拨上游代理并建好隧道的期限（含 TLS 与代理认证）。'
+  browser_proxy.max_tunnels_per_orb:
+    default: '`128`'
+    constraint: '`99`–`512`（不小于浏览器策略的 `MaxConnectionsPerProxy` 99）'
+    doc: '每台 orb 同时经代理的隧道上限。'
+  browser_proxy.max_tunnels:
+    default: '`1024`'
+    constraint: '不小于 `max_tunnels_per_orb`，不超过 `8192`'
+    doc: '全部 orb 合计同时经代理的隧道上限。'
+  browser_proxy.tunnel_idle:
+    default: '`10m`'
+    constraint: '至少 `1m`'
+    doc: '隧道两个方向都没有数据多久后回收；还在传数据的长连接不受影响。'
+  browser_proxy.geoip_db:
+    default: '空'
+    constraint: '空或绝对路径；文件打不开时 `orynd` 拒绝启动'
+    doc: 'MaxMind DB 格式 GeoIP 城市库（须带 `location.time_zone`，如 GeoLite2 City）的路径。配了以后桌面浏览器的时区按出口 IP 所在地设置，浏览器下次启动时生效；空表示不查，沿用 UTC。'
+  swap.retain_old:
+    default: '`24h`'
+    constraint: '不能为负'
+    doc: '换完之后旧 orb 冻结保留多久，期间可以回滚到它；到期后旧 orb 被回收。`0s` = 换完立即回收旧 orb，此时没有回滚。'
+  swap.quiesce_timeout:
+    default: '`2h`'
+    constraint: '不能为负'
+    doc: '等这台 orb 上全部线程的当前回合结束的上限，超时后放弃更换、线程留在原 orb。`0s` = 不限（随时可以取消）。'
+  swap.probe_timeout:
+    default: '`5m`'
+    constraint: '须为正'
+    doc: '新 orb 就绪后验证每个线程的会话都能续上的总时限，超时视为验证失败、线程留在原 orb。'
+  access_tokens.rate.burst:
+    default: '`60`'
+    constraint: '`1`–`1000`'
+    doc: '每个令牌可连发的请求数（四个对外接口共用一个桶）；超出回 429 `rate_limited` 并带 `Retry-After`。被拒绝的越权请求不占这个桶。'
+  access_tokens.rate.per_minute:
+    default: '`60`'
+    constraint: '`1`–`6000`'
+    doc: '每个令牌每分钟补充的请求数。'
+  access_tokens.threads_per_hour:
+    default: '`20`'
+    constraint: '`1`–`500`'
+    doc: '每个令牌每小时最多新建的线程数，按最近一小时内该令牌建成的线程计（重启不清零，失败的创建不计）；超出回 429 `thread_quota_exceeded`。'
+  workspace.reclaim_after:
+    default: '`168h`'
+    constraint: '不能为负'
+    runtimeOverride: true
+    doc: '环境无活动多久后保存工作区并释放；只回收已停机的环境。`0` = 永不回收。'
+  workspace.reclaim_notice:
+    default: '`72h`'
+    constraint: '不能为负；`reclaim_after` 不为 `0` 时须小于它（`reclaim_after` 为 `0` 时不校验）'
+    runtimeOverride: true
+    doc: '到期前多久在线程里显示提示条。`0` = 不提示。'
+  workspace.archive_retention:
+    default: '`0s`（跟随线程）'
+    constraint: '不能为负'
+    runtimeOverride: true
+    doc: '环境释放后备份保留多久，到期删除，对应线程不能再恢复工作区。`0` = 跟随线程：引用它的线程全部删除后才删。'
+  workspace.archive_max_total_gb:
+    default: '`200`'
+    constraint: '不能为负'
+    runtimeOverride: true
+    doc: '全部备份合计的大小上限，单位 GB。达到上限后不再回收，保留原环境。`0` = 不限。'
+  antigravity.dir:
+    default: '空（`<data_dir>/antigravity`）'
+    doc: '`agy` 的凭据、会话库、网关账本与由 Oryn 安装的程序所在目录。相对路径按启动时的工作目录转成绝对路径。'
+  antigravity.agy_path:
+    default: '空'
+    constraint: '空或绝对路径'
+    doc: '自备 `agy` 程序的路径；空表示用设置页安装的版本。'
+  antigravity.user:
+    default: '空'
+    constraint: '不能是 `root`'
+    doc: '`orynd` 以 root 运行时，`agy` 改用哪个系统账号运行；空表示用本实例的专用账号 `oryn-agy-<后缀>`，不存在时自动创建。'
+  antigravity.max_sessions:
+    default: '`6`'
+    constraint: '1–64'
+    doc: '同时运行的 `agy` 会话上限。'
+  antigravity.idle_timeout:
+    default: '`5m`'
+    constraint: '`1m`–`24h`'
+    doc: '会话空闲多久后结束它的进程；会话记录留在磁盘上。'
+  antigravity.hold_limit:
+    default: '`150s`'
+    constraint: '`30s`–`170s`'
+    doc: '一次工具调用最多等多久，超时取消这一轮。'
+  antigravity.session_ttl:
+    default: '`336h`'
+    constraint: '`1h`–`8760h`'
+    doc: '会话记录空闲多久后清掉。'
+  antigravity.allow_hosts:
+    default: '`["*.googleapis.com", "*.google.com", "antigravity.google", "*.antigravity.google"]`'
+    constraint: '不能为空；每项是小写主机名或 `*.<域名>`，不带端口'
+    doc: '`agy` 能连接的主机。`*.<域名>` 只匹配子域名。'
+  alipay.bot_path:
+    default: '空'
+    constraint: '空或绝对路径'
+    doc: '自备 `alipay-bot` 程序的路径；空表示由 Oryn 安装。'
+  alipay.home:
+    default: '空（`<data_dir>/alipay`）'
+    constraint: '空或绝对路径'
+    doc: '运行 `alipay-bot` 用的家目录，钱包凭据存在这里。'
+  link.cli_path:
+    default: '空'
+    constraint: '空或绝对路径'
+    doc: '自备 `link-cli` 程序的路径；空表示由 Oryn 安装。'
+  link.dir:
+    default: '空（`<data_dir>/link`）'
+    constraint: '空或绝对路径'
+    doc: 'Link 钱包的安装与凭据目录。'
+  link.port:
+    default: '`0`（用 `54321`）'
+    constraint: '`0` 或 1–65535'
+    doc: '`link-cli` 在本机回环地址上监听的端口。'
 
 provider:
   url:
@@ -288,13 +442,13 @@ provider:
     constraint: 至少一个，每项须是 IP
     doc: 下发给 guest 的 DNS 服务器。
   firecracker.limits.max_vms:
-    default: '`8`'
-    constraint: 1 至 16320
-    doc: VM 数上限，启动 VM 前核对，超出时创建失败，原因 `capacity`。运行或冻结中的 box 与 Agent 沙箱的 VM 也占名额。
+    default: '`0`'
+    constraint: '0 至 16320'
+    doc: 'VM 数上限，`0` = 不限台数、只按内存算；启动 VM 前核对，超出时先停掉冻结最久的环境腾出名额（它的主人回来时照常唤醒），没有可停的才创建失败，原因 `capacity`。运行或冻结中的 box 与 Agent 沙箱的 VM 也占名额。'
   firecracker.limits.max_memory_mb:
-    default: '`32768`'
-    constraint: 至少为 1
-    doc: 全部 VM 的内存合计上限（MiB），冻结的 VM 也算在内；超出时创建失败，原因 `capacity`。
+    default: '`0`'
+    constraint: '不小于 0'
+    doc: '全部 VM 的内存合计上限（MiB），`0` = 宿主的物理内存（至少 32768），冻结的 VM 也算在内；超出时同上。'
   firecracker.types:
     default: '`small` / `medium` / `large`'
     doc: microVM 规格表，键是类型名称。不写时取默认三档（与 Docker 驱动的默认规格同名同量）；写了就整表替换默认值，不与默认合并。
@@ -313,6 +467,10 @@ provider:
   firecracker.sandbox.enabled:
     default: '`false`'
     doc: '是否让这个 Firecracker Provider 提供 Agent 沙箱（`backend: kvm`）。沙箱的 link 走 vsock，不需要额外的网络配置；开启前要重装含新 `orbd` 的根盘。'
+  docker.pull_interval:
+    default: '`1h`'
+    constraint: '不能为负（`0` = 不检查）'
+    doc: 'Provider 定时重新 `docker pull` `docker.image` 的间隔（启动时先拉一次）。GHCR 的 `oryn-orb:<版本>` 每周重建，标签指向新构建后，之后新建的环境就用新镜像，已有环境不受影响，项目快照随基础镜像变化失效重建；每次拉取成功后清理被替换下来、已无容器引用的旧环境镜像。本机构建、从没拉取过的镜像（如 `make image` 的 `oryn-orb:dev`、官方 VS Code 派生镜像）不检查。只对 `driver: docker` 生效。'
 
 pushGateway:
   listen:
@@ -369,3 +527,10 @@ pushGateway:
     default: '`30`'
     constraint: 正整数
     doc: 每个来源 IP 每小时可发起的 `POST /v1/challenges` 次数。
+
+# 分段开头的说明；没写的分段用源码里的字段注释。
+sections:
+  browser_proxy: 'orb 桌面浏览器的出口代理（「设置 → 网站登录」页的「出口代理」分组）。上游代理由控制面拨号，必须能从控制面主机访问到。'
+  swap: '更换 Orb（热换：同一 provider 内换一种规格，或换到另一个 provider；线程、会话与工作区一起搬到新 orb）的安全边界，两种热换都适用。不在「设置 → 回收与存储」里覆盖，改了要重启。'
+  access_tokens: '访问令牌（`oat_…`，「设置 → 访问令牌」）调用对外线程 API（`/api/v1/external/threads`）时的限流。只能在本文件里改，改完要重启 orynd，不能在 设置 → 回收与存储 覆盖。'
+  workspace: '工作区回收：停机的环境长时间没有活动时，控制面把工作区（仓库的整个 `.git` 与未被 `.gitignore` 忽略的文件、各线程的会话、`~/orb-backup/`）加密存成备份（`<data_dir>/workspace-archives/`），在一台断网、零凭据的沙箱里核对无误后释放环境；在线程里发消息或点「立即恢复」时从备份恢复到新环境。删盘前的核对要用 Agent 沙箱：`sandbox.enabled` 为 `false` 或没有 Provider 开启沙箱时不会回收。跨 provider 热换的中转备份同样计入 `archive_max_total_gb`。四个键取 `0` 都表示不做对应的回收或限制。行为见[环境如何随线程生灭](/guide/environments/lifecycle/)，备份文件见[备份](/admin/operations/backup/)。'

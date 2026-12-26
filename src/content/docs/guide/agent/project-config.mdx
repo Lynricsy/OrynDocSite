@@ -40,9 +40,19 @@ sidebar:
 
 ## 在网页上编辑
 
-打开项目设置的「Agent」分组。这里有项目级 Agent 配置的文件编辑，以及项目记忆开关（见[记忆](/guide/agent/memory/)）。
+打开项目设置的「Agent」分组。这里有项目级 Agent 配置的文件编辑、项目记忆开关（见[记忆](/guide/agent/memory/)），以及「agent 崩溃后自动续跑」的项目覆盖：继承全局（缺省）、开或关，全局开关见[扩展、工具与 MCP](/guide/agent/extensions-mcp/)。
 
 不要把令牌直接写进文件：在「密钥」里建一个环境变量模式的密钥，然后在 `mcp.json` 里写 `${变量名}`。项目级密钥见[密钥与环境变量](/guide/projects/secrets/)。
+
+## 把环境里的改动用起来
+
+Agent 在环境里改了 Oryn 下发到 `~/.omp/agent` 的文件时，环境下次启动会换回 Oryn 里的版本。改过的内容会先留底：线程里提示一次，点「查看」能看差异、复制和下载（太大的和非文本文件只能下载）。Agent 自己新建的文件不会被换掉。
+
+想长期生效，点开那个文件，选「应用到全局…」或「应用到本项目…」，再勾选要哪几处。
+
+- 设置里也改过的地方标「这里也改过」，默认不勾。
+- 含密钥或像密钥的内容不能勾，到设置里手动填。`models.yml` 与 `mcp.json` 不能这样应用，在设置里改或重新上传。
+- 应用过的可以「撤回」。
 
 ## 从本机目录上传
 
@@ -53,7 +63,7 @@ oryn config push --project <项目名或 id>
 目录参数省略时，上传当前目录下的 `.omp`，整体替换该项目的 Agent 配置。
 
 - 不收 `models.yml` 与 `plans/`。
-- 与全局推送相同的排除规则：默认排除 `sessions/` `blobs/` `cache/` `logs/` `natives/` `terminal-sessions/` `*.db` `*.db-*` `auth.json` `history*`，另可用 `--exclude <glob>`（可重复）和目录里的 `.orynignore`。
+- 与全局推送相同的排除规则：默认排除根目录下的 `sessions/` `blobs/` `cache/` `logs/` `natives/` `terminal-sessions/` `ssh-keys/` `memories/` `skill-repositories/` 与 `history*` `ssh.json`，以及任意深度的 `*.db` `*.db-*` `auth.json` `remote-pairing.json` `*.bak` `*.bak.*` `.git/` `node_modules/`，另可用 `--exclude <glob>`（可重复）和目录里的 `.orynignore`。
 - 只收普通文件；`rules/` 下的文件与 `*.md` `*.yml` `*.yaml` `*.json` 必须是 UTF-8 文本，含 NUL 或非 UTF-8 字节时拒绝上传。
 
 为防止不可信仓库借符号链接把本机文件（如 `~/.ssh`）传上去，项目推送拒绝以下情况：推送目录本身是符号链接，或其中有指向目录外、无法解析、指向被排除路径的链接。`--exclude` 与 `.orynignore` 同时按链接名和真实路径匹配。

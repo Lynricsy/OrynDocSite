@@ -51,7 +51,7 @@ const config = JSON.parse(readFileSync(join(siteRoot, 'reference-data/config.jso
 const notes = parse(readFileSync(join(siteRoot, 'reference-data/config-notes.yaml'), 'utf8')) as Record<
 	FileKey,
 	Record<string, Note>
->;
+> & { sections?: Record<string, string> };
 
 const problems: string[] = [];
 for (const { key } of pages) {
@@ -108,7 +108,7 @@ function describeField(f: Field, siblings: Field[], note: Note): string {
 		.trim();
 	const parts = [text];
 	if (note.constraint) parts.push(`约束：${note.constraint}。`.replace(/。。$/, '。'));
-	if (note.runtimeOverride) parts.push('可在 设置 → 控制面 覆盖，无需重启。');
+	if (note.runtimeOverride) parts.push('可在 设置 → 回收与存储 覆盖，无需重启。');
 	return parts.join(' ');
 }
 
@@ -135,7 +135,8 @@ for (const page of pages) {
 	if (topScalars.length > 0) sections.push(`## 顶层键\n\n${table(topScalars)}`);
 	for (const obj of topObjects) {
 		const rows = leaves.filter((f) => f.path.startsWith(`${obj.path}.`));
-		const intro = obj.doc ? `${scrubMilestones(obj.doc).trim()}\n\n` : '';
+		const text = (page.key === 'orynd' && notes.sections?.[obj.path]) || scrubMilestones(obj.doc).trim();
+		const intro = text ? `${text}\n\n` : '';
 		sections.push(`## ${obj.path}\n\n${intro}${table(rows)}`);
 	}
 
