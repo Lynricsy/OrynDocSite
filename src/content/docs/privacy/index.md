@@ -27,7 +27,7 @@ verified: '61675840e117'
 template: splash
 ---
 
-生效日期：2026 年 12 月 27 日
+生效日期：2026 年 12 月 29 日
 
 English version: [Privacy Policy](/privacy/en/)
 
