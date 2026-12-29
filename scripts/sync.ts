@@ -15,7 +15,9 @@ console.log(`Oryn ${describe}（${commit.slice(0, 12)}）`);
 // 站点用去掉里程碑标签的副本；Oryn 仓库里的规格保持原样
 mkdirSync(join(siteRoot, 'reference-data'), { recursive: true });
 const spec = readFileSync(join(orynRepo, 'schema/openapi.yaml'), 'utf8');
-writeFileSync(join(siteRoot, 'reference-data/openapi.yaml'), scrubMilestones(spec));
+// 去掉标签后，值可能以反引号开头，YAML 不允许，改成带引号的写法
+const scrubbed = scrubMilestones(spec).replace(/^(\s*(?:- )?\w+: )(`.*)$/gm, (_, key, value) => key + JSON.stringify(value));
+writeFileSync(join(siteRoot, 'reference-data/openapi.yaml'), scrubbed);
 
 run(['bun', 'scripts/gen-cli.ts']);
 run(['go', 'run', './tools/gen-config', '-src', orynRepo, '-out', 'reference-data/config.json']);

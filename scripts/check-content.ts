@@ -51,14 +51,14 @@ function scanBroken(file: string, text: string) {
 	});
 }
 
-/** MDX 正文里反引号与代码块之外的 `<中文…>` 会被当成 JSX 标签，构建直接失败。 */
+/** MDX 正文里反引号与代码块之外的 `<中文…>` 会被当成 JSX 标签，`{中文…}` 会被当成表达式，构建直接失败。 */
 function scanBareTags(file: string, body: string) {
 	let fence = false;
 	body.split('\n').forEach((line, i) => {
 		if (/^\s*(```|~~~)/.test(line)) fence = !fence;
 		if (fence) return;
 		const prose = line.replace(/`[^`]*`/g, '');
-		if (/<[^\x00-\x7F]/.test(prose)) problems.push(`${file}:${i + 1}: 正文里有裸露的 <…>，请放进反引号`);
+		if (/(?<!\\)[<{][^\x00-\x7F]/.test(prose)) problems.push(`${file}:${i + 1}: 正文里有裸露的 <…> 或 {…}，请放进反引号或在前面加反斜杠`);
 	});
 }
 

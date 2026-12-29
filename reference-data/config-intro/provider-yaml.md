@@ -11,7 +11,7 @@ sudo oryn provider preflight --config /etc/oryn/provider-fc.yaml
 
 - **严格解析。** 文件里出现未知键时 Provider 拒绝启动。
 - **未写的键取默认值。** 下表「默认值」一列就是不写该键时的取值；标「（必填）」的键没有默认值。
-- **启动时校验。** 取值不合法时 Provider 拒绝启动，并一次列出全部错误。`docker.types` 的 `runtime` / `nested_docker` 与 `docker.pids_limit` 总会校验；其余驱动专属的键只在 `driver` 选中该驱动时校验（例如 `firecracker.*` 只在 `driver: firecracker` 时校验）。
+- **启动时校验。** 取值不合法时 Provider 拒绝启动，并一次列出全部错误。`docker.types` 的 `runtime` / `nested_docker`、`docker.pids_limit` 与 `docker.pull_interval` 总会校验；其余驱动专属的键只在 `driver` 选中该驱动时校验（例如 `firecracker.*` 只在 `driver: firecracker` 时校验）。
 - **规格表整表替换。** `docker.types` 与 `firecracker.types` 不写时取默认的 `small`、`medium`、`large` 三档；写了就只有你写的类型，不与默认合并。
 
 ## 驱动

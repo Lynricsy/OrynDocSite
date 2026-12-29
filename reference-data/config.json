@@ -274,6 +274,69 @@
       "goName": "MaxSnapshotGB"
     },
     {
+      "path": "snapshots.prebuild",
+      "goType": "Prebuild",
+      "object": true,
+      "doc": "Prebuild 是后台预构建（M35）：由不绑定线程的构建 orb 跟着基线制作项目快照，用户线程不再发布快照。",
+      "goName": "Prebuild"
+    },
+    {
+      "path": "snapshots.prebuild.enabled",
+      "goType": "bool",
+      "object": false,
+      "doc": "Enabled 是全局开关；关闭后用户线程的 orb 照旧自己发布快照（M11a 行为）。",
+      "goName": "Enabled"
+    },
+    {
+      "path": "snapshots.prebuild.debounce",
+      "goType": "Duration",
+      "object": false,
+      "doc": "Debounce 是基线新提交首次被观察到之后等多久才开建：合并连续推送。",
+      "goName": "Debounce"
+    },
+    {
+      "path": "snapshots.prebuild.min_interval",
+      "goType": "Duration",
+      "object": false,
+      "doc": "MinInterval 是同一个键（项目、provider、类型）两次开建之间的最小间隔。",
+      "goName": "MinInterval"
+    },
+    {
+      "path": "snapshots.prebuild.max_concurrent",
+      "goType": "int",
+      "object": false,
+      "doc": "MaxConcurrent 是每个 provider 上同时进行的预构建上限。",
+      "goName": "MaxConcurrent"
+    },
+    {
+      "path": "snapshots.prebuild.max_total",
+      "goType": "int",
+      "object": false,
+      "doc": "MaxTotal 是全局同时进行的预构建上限。",
+      "goName": "MaxTotal"
+    },
+    {
+      "path": "snapshots.prebuild.renew_before",
+      "goType": "Duration",
+      "object": false,
+      "doc": "RenewBefore 是血统到 snapshots.max_age 之前多久从基础镜像提前重建（旧快照在新快照发布之前照常使用）。",
+      "goName": "RenewBefore"
+    },
+    {
+      "path": "snapshots.prebuild.poll_interval",
+      "goType": "Duration",
+      "object": false,
+      "doc": "PollInterval 是兜底同步镜像的周期（没有 webhook 的项目靠它发现基线前进）。",
+      "goName": "PollInterval"
+    },
+    {
+      "path": "snapshots.prebuild.failure_backoff",
+      "goType": "Duration",
+      "object": false,
+      "doc": "FailureBackoff 是同一个目标提交构建失败后的退避时长。",
+      "goName": "FailureBackoff"
+    },
+    {
       "path": "pool",
       "goType": "Pool",
       "object": true,
@@ -421,6 +484,20 @@
       "goName": "WOPIBase"
     },
     {
+      "path": "attachments",
+      "goType": "Attachments",
+      "object": true,
+      "doc": "",
+      "goName": "Attachments"
+    },
+    {
+      "path": "attachments.max_mb",
+      "goType": "int",
+      "object": false,
+      "doc": "MaxMB 是单个附件的上限（MiB）：上传时控制面校验，Web 上传前经 GET attachments/limits 预检。只管线程附件；全局助手文件库与公开的环境文件仍是各自的 100 MiB。",
+      "goName": "MaxMB"
+    },
+    {
       "path": "repos",
       "goType": "Repos",
       "object": true,
@@ -503,6 +580,265 @@
       "object": false,
       "doc": "DefaultBackend 是 backend 省略时优先选的后端：kvm 或 docker。",
       "goName": "DefaultBackend"
+    },
+    {
+      "path": "antigravity",
+      "goType": "Antigravity",
+      "object": true,
+      "doc": "",
+      "goName": "Antigravity"
+    },
+    {
+      "path": "antigravity.dir",
+      "goType": "string",
+      "object": false,
+      "doc": "Dir 存 agy 的凭据、会话库、网关账本与托管的二进制；空 = \u003cdata_dir\u003e/antigravity（见 Orynd.AntigravityDir）。",
+      "goName": "Dir"
+    },
+    {
+      "path": "antigravity.agy_path",
+      "goType": "string",
+      "object": false,
+      "doc": "AgyPath 指向自备的 agy；空 = 用设置页安装到 \u003cdir\u003e/bin 下的版本。",
+      "goName": "AgyPath"
+    },
+    {
+      "path": "antigravity.user",
+      "goType": "string",
+      "object": false,
+      "doc": "User 是 orynd 以 root 运行时 agy 降权到的账号；空 = 本实例的专用账号 oryn-agy-\u003c后缀\u003e（不存在时自动创建）。",
+      "goName": "User"
+    },
+    {
+      "path": "antigravity.max_sessions",
+      "goType": "int",
+      "object": false,
+      "doc": "MaxSessions 是同时活着的 agy 会话（worker）上限。",
+      "goName": "MaxSessions"
+    },
+    {
+      "path": "antigravity.idle_timeout",
+      "goType": "Duration",
+      "object": false,
+      "doc": "IdleTimeout 是会话空闲多久后回收 worker（账本留在盘上）。",
+      "goName": "IdleTimeout"
+    },
+    {
+      "path": "antigravity.hold_limit",
+      "goType": "Duration",
+      "object": false,
+      "doc": "HoldLimit 是挂起的工具调用最多等多久；超时取消本轮（agy 的 MCP 调用上限是 180 s）。",
+      "goName": "HoldLimit"
+    },
+    {
+      "path": "antigravity.session_ttl",
+      "goType": "Duration",
+      "object": false,
+      "doc": "SessionTTL 是会话库与账本空闲多久后清掉。",
+      "goName": "SessionTTL"
+    },
+    {
+      "path": "antigravity.allow_hosts",
+      "goType": "[]string",
+      "object": false,
+      "doc": "AllowHosts 是 agy 出口代理放行的主机：精确主机名，或 `*.\u003c域名\u003e`（只匹配子域名）。",
+      "goName": "AllowHosts"
+    },
+    {
+      "path": "browser_proxy",
+      "goType": "BrowserProxy",
+      "object": true,
+      "doc": "",
+      "goName": "BrowserProxy"
+    },
+    {
+      "path": "browser_proxy.ip_echo_url",
+      "goType": "string",
+      "object": false,
+      "doc": "IPEchoURL 是测试连通时经代理访问的回显地址：必须是 https；正文取 ip= 行，否则整段当 IP。",
+      "goName": "IPEchoURL"
+    },
+    {
+      "path": "browser_proxy.dial_timeout",
+      "goType": "Duration",
+      "object": false,
+      "doc": "DialTimeout 是拨上游代理并建好隧道的期限。",
+      "goName": "DialTimeout"
+    },
+    {
+      "path": "browser_proxy.max_tunnels_per_orb",
+      "goType": "int",
+      "object": false,
+      "doc": "MaxTunnelsPerOrb 是每台 orb 同时经代理的隧道上限；MaxTunnels 是全局上限。",
+      "goName": "MaxTunnelsPerOrb"
+    },
+    {
+      "path": "browser_proxy.max_tunnels",
+      "goType": "int",
+      "object": false,
+      "doc": "",
+      "goName": "MaxTunnels"
+    },
+    {
+      "path": "browser_proxy.tunnel_idle",
+      "goType": "Duration",
+      "object": false,
+      "doc": "TunnelIdle 是隧道两个方向都没有数据多久后回收。",
+      "goName": "TunnelIdle"
+    },
+    {
+      "path": "browser_proxy.geoip_db",
+      "goType": "string",
+      "object": false,
+      "doc": "GeoIPDB 是 MaxMind DB 格式城市库（要带 location.time_zone，如 GeoLite2 City）的绝对路径：桌面 Chromium 按出口 IP 查到的时区在下次启动时生效（desktop.proxy 的 timezone）。空 = 不查，浏览器沿用镜像的 UTC。",
+      "goName": "GeoIPDB"
+    },
+    {
+      "path": "swap",
+      "goType": "Swap",
+      "object": true,
+      "doc": "",
+      "goName": "Swap"
+    },
+    {
+      "path": "swap.retain_old",
+      "goType": "Duration",
+      "object": false,
+      "doc": "RetainOld 是热换完成后被换下的旧 orb 保留多久供回滚；0 = 完成即回收（此时没有回滚）。",
+      "goName": "RetainOld"
+    },
+    {
+      "path": "swap.quiesce_timeout",
+      "goType": "Duration",
+      "object": false,
+      "doc": "QuiesceTimeout 是等待全部线程当前回合结束的上限；0 = 不限（可随时取消）。",
+      "goName": "QuiesceTimeout"
+    },
+    {
+      "path": "swap.probe_timeout",
+      "goType": "Duration",
+      "object": false,
+      "doc": "ProbeTimeout 是新 orb 上会话续传探测（ctl swap.probe）的总时限；须为正。",
+      "goName": "ProbeTimeout"
+    },
+    {
+      "path": "access_tokens",
+      "goType": "AccessTokens",
+      "object": true,
+      "doc": "",
+      "goName": "AccessTokens"
+    },
+    {
+      "path": "access_tokens.rate",
+      "goType": "AccessTokenRate",
+      "object": true,
+      "doc": "",
+      "goName": "Rate"
+    },
+    {
+      "path": "access_tokens.rate.burst",
+      "goType": "int",
+      "object": false,
+      "doc": "",
+      "goName": "Burst"
+    },
+    {
+      "path": "access_tokens.rate.per_minute",
+      "goType": "int",
+      "object": false,
+      "doc": "",
+      "goName": "PerMinute"
+    },
+    {
+      "path": "access_tokens.threads_per_hour",
+      "goType": "int",
+      "object": false,
+      "doc": "ThreadsPerHour 是每个令牌每小时最多新建的线程数（以 access_token_threads 计，重启不清零）。",
+      "goName": "ThreadsPerHour"
+    },
+    {
+      "path": "workspace",
+      "goType": "Workspace",
+      "object": true,
+      "doc": "",
+      "goName": "Workspace"
+    },
+    {
+      "path": "workspace.reclaim_after",
+      "goType": "Duration",
+      "object": false,
+      "doc": "ReclaimAfter 是 orb 无活动多久后回收（保存工作区并删除 orb）；0 = 永不回收。",
+      "goName": "ReclaimAfter"
+    },
+    {
+      "path": "workspace.reclaim_notice",
+      "goType": "Duration",
+      "object": false,
+      "doc": "ReclaimNotice 是到期前多久在线程里显示提示条；0 = 不提示。ReclaimAfter 非 0 时须小于它。",
+      "goName": "ReclaimNotice"
+    },
+    {
+      "path": "workspace.archive_retention",
+      "goType": "Duration",
+      "object": false,
+      "doc": "ArchiveRetention 是删盘后归档保留多久；0 = 跟随线程（引用它的线程全部删除后才删）。",
+      "goName": "ArchiveRetention"
+    },
+    {
+      "path": "workspace.archive_max_total_gb",
+      "goType": "int",
+      "object": false,
+      "doc": "ArchiveMaxTotalGB 是全部归档合计的大小上限；0 = 不限。达到上限时不再回收，保留原 orb。",
+      "goName": "ArchiveMaxTotalGB"
+    },
+    {
+      "path": "alipay",
+      "goType": "Alipay",
+      "object": true,
+      "doc": "",
+      "goName": "Alipay"
+    },
+    {
+      "path": "alipay.bot_path",
+      "goType": "string",
+      "object": false,
+      "doc": "BotPath 是 alipay-bot 的绝对路径（用 @alipay/agent-payment 的 install-cli 以 Home 为 HOME 装出，在 \u003chome\u003e/.local/bin/alipay-bot）。",
+      "goName": "BotPath"
+    },
+    {
+      "path": "alipay.home",
+      "goType": "string",
+      "object": false,
+      "doc": "Home 是运行 alipay-bot 的 HOME（钱包凭据在这里）；空 = \u003cdata_dir\u003e/alipay（见 Orynd.AlipayHome）。",
+      "goName": "Home"
+    },
+    {
+      "path": "link",
+      "goType": "Link",
+      "object": true,
+      "doc": "",
+      "goName": "Link"
+    },
+    {
+      "path": "link.cli_path",
+      "goType": "string",
+      "object": false,
+      "doc": "",
+      "goName": "CLIPath"
+    },
+    {
+      "path": "link.dir",
+      "goType": "string",
+      "object": false,
+      "doc": "",
+      "goName": "Dir"
+    },
+    {
+      "path": "link.port",
+      "goType": "int",
+      "object": false,
+      "doc": "",
+      "goName": "Port"
     }
   ],
   "provider": [
@@ -603,6 +939,13 @@
       "object": false,
       "doc": "PidsLimit 是所有类型的 `docker run --pids-limit`（M11a 审查修复）；缺省 4096，0 = 不限。",
       "goName": "PidsLimit"
+    },
+    {
+      "path": "docker.pull_interval",
+      "goType": "Duration",
+      "object": false,
+      "doc": "PullInterval 是 provider 定时 `docker pull` Image 的间隔：标签指向新构建时，之后新建的 orb 用新镜像（GHCR 的 oryn-orb:\u003c版本\u003e 每周重建）。缺省 DefaultPullInterval，0 = 不检查；本机构建、从没拉取过的镜像（没有 RepoDigests）跳过。",
+      "goName": "PullInterval"
     },
     {
       "path": "docker.sandbox",
@@ -748,14 +1091,14 @@
       "path": "firecracker.limits.max_vms",
       "goType": "int",
       "object": false,
-      "doc": "",
+      "doc": "MaxVMs 是运行与冻结中的 VM 数上限；0（缺省）= 只按内存算。",
       "goName": "MaxVMs"
     },
     {
       "path": "firecracker.limits.max_memory_mb",
       "goType": "int",
       "object": false,
-      "doc": "",
+      "doc": "MaxMemoryMB 是运行与冻结中的 VM 内存合计上限；0（缺省）= 宿主的物理内存，至少 32768。",
       "goName": "MaxMemoryMB"
     },
     {
